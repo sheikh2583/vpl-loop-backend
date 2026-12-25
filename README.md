@@ -1,136 +1,77 @@
-# Loop: The Smart Email Reply Assistant
+# Loop: smart email reply assistant
 
-Loop is a full-stack application that generates smart email replies using AI. It includes a Spring Boot backend, a React frontend, and browser extensions for Chrome and Firefox.
-
-## Table of Contents
-
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Setup Instructions](#setup-instructions)
-  - [Backend](#backend)
-  - [Frontend](#frontend)
-  - [Browser Extensions](#browser-extensions)
-- [API Reference](#api-reference)
-- [Environment Variables](#environment-variables)
-- [Troubleshooting](#troubleshooting)
-- [License](#license)
-
----
+Loop drafts email replies with Google Gemini. Paste a message into the web app, or use the browser extension inside Gmail, pick a tone, and get a reply ready to edit and send.
 
 ## Features
 
-- Generate AI-powered email replies.
-- Easy-to-use web interface.
-- Chrome and Firefox browser extensions for quick access.
-- Configurable backend API and environment variables.
+- Replies in a professional, casual or friendly tone
+- React web app with light and dark themes
+- Gmail extensions for Chrome and Firefox
+- One Spring Boot API behind every client
 
----
+## Architecture
 
-## Project Structure
-
-```
-loop-backend/           # Spring Boot backend
-loop-frontend/          # React frontend (Vite)
-email-writer-ext/       # Chrome extension
-email-writer-ext-firefox/ # Firefox extension
-scripts/                # Utility scripts
+```mermaid
+flowchart LR
+  Web[React web app] --> API[Spring Boot API]
+  Chrome[Chrome extension] --> API
+  Firefox[Firefox extension] --> API
+  API --> Gemini[Google Gemini]
 ```
 
----
+| Part | Folder | Stack |
+|---|---|---|
+| API | `src/` | Java 17, Spring Boot 3.5, WebClient |
+| Web app | `loop-frontend/` | React 19, Vite |
+| Chrome extension | `email-writer-ext/` | Manifest V3 |
+| Firefox extension | `email-writer-ext-firefox/` | Manifest V2 |
 
-## Setup Instructions
+## Quick start
 
-### Backend
+You need Java 17 or newer, Node.js 20.19 or newer, and a [Gemini API key](https://ai.google.dev/).
 
-1. **Requirements:** Java 17+, Maven
-2. **Configuration:**  
-   Edit `src/main/resources/application.properties` for environment variables (e.g., Gemini API key, model URL).
-3. **Run the backend:**
-   ```bash
-   cd loop-backend
-   ./mvnw spring-boot:run
-   ```
-   The backend will start on [http://localhost:8080](http://localhost:8080).
+**1. Start the API** from the repository root. The key is appended to `GEMINI_URL`, so the URL ends in `?key=`.
 
-### Frontend
-
-1. **Requirements:** Node.js 18+, npm
-2. **Install dependencies:**
-   ```bash
-   cd loop-frontend
-   npm install
-   ```
-3. **Run the frontend:**
-   ```bash
-   npm run dev
-   ```
-   The frontend will be available at [http://localhost:5173](http://localhost:5173) (default Vite port).
-
-### Browser Extensions
-
-#### Chrome
-
-1. Go to `chrome://extensions/`.
-2. Enable "Developer mode".
-3. Click "Load unpacked" and select the `email-writer-ext` folder.
-
-#### Firefox
-
-1. Go to `about:debugging#/runtime/this-firefox`.
-2. Click "Load Temporary Add-on" and select the `manifest.json` in `email-writer-ext-firefox`.
-
-**Note:** Both extensions require the backend to be running at `http://localhost:8080`.
-
----
-
-## API Reference
-
-### Generate Email Reply
-
-- **Endpoint:** `POST /api/email/generate`
-- **Request Body:**  
-  ```json
-  {
-    "subject": "string",
-    "body": "string",
-    "sender": "string"
-  }
-  ```
-- **Response:**  
-  `200 OK` with generated reply as plain text.
-
----
-
-## Environment Variables
-
-Configure your Gemini API key and model URL in `application.properties`:
-
-```
-GEMINI_API_KEY=your_api_key
-GEMINI_MODEL_URL=https://your-model-url
+```sh
+export GEMINI_URL="https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent?key="
+export GEMINI_KEY="<your key>"
+./mvnw spring-boot:run          # http://localhost:8080
 ```
 
----
+On Windows PowerShell, set the variables with `$env:GEMINI_URL = "..."` and run `.\mvnw.cmd spring-boot:run`.
 
-## Troubleshooting
+**2. Start the web app**
 
-- **Backend not running:**  
-  Ensure you have Java and Maven installed. Check for port conflicts on 8080.
-- **Frontend not connecting:**  
-  Make sure the backend is running and accessible at `http://localhost:8080`.
-- **Extension issues:**  
-  - Chrome works but Firefox does not: Check CORS settings and permissions in `manifest.json`.
-  - "Cannot connect to backend server": Ensure backend is running and accessible.
-- **CORS:**  
-  The backend allows all origins via `@CrossOrigin(origins="*")`.
+```sh
+cd loop-frontend
+npm install
+npm run dev                     # http://localhost:5173
+```
 
----
+**3. Add the Gmail extension**
 
-## License
+- **Chrome:** open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select `email-writer-ext`.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select `email-writer-ext-firefox/manifest.json`.
 
-This project is licensed under the MIT License.
+Both extensions talk to the API at `http://localhost:8080`.
 
----
+## API
 
-Feel free to modify this README to fit your specific needs!
+`POST /api/email/generate` returns the reply as plain text.
 
+```json
+{
+  "emailContent": "Hi, could we move Thursday's meeting to 3 pm?",
+  "tone": "professional"
+}
+```
+
+`tone` is optional.
+
+## Authors
+
+[@ZinniOggy](https://github.com/ZinniOggy) and [@sheikh2583](https://github.com/sheikh2583), for a Visual Programming Lab project.
+
+## Licence
+
+MIT
